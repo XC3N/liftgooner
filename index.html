@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>LIFTGOONER</title>
-<meta name="version" content="1.27.1">
+<meta name="version" content="1.27.2">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark}
@@ -47,7 +47,7 @@ body.mob:not(.land) #rot{display:block}
 </div>
 <script>
 (()=>{
-const VERSION='1.27.1'; // bump this on every release
+const VERSION='1.27.2'; // bump this on every release
 const W=960,H=620,FL=4,NC=5,DX=[200,340,480,620,760],DW=58,DH=84;
 const GY=f=>196+f*130;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -919,7 +919,7 @@ function drawClear(){
   drawBuilding();rect(0,52,W,H-52,'rgba(5,7,16,.85)');
   txt('LEVEL '+level+' CLEAR!',480,200,40,'#7dffa8','center',true);
   txt('THE BUILDING IS STICKY.',480,260,13,'#fff','center');
-  txt('SECURITY IS MOVING THE CAMERAS. HR IS HIRING.',480,300,10,'#cfd6f0','center');
+  txt('SECURITY IS ADDING CAMERAS. HR IS HIRING.',480,300,10,'#cfd6f0','center');
   txt('(HR FILE -20%)',480,332,9,'#6f79a8','center');
   txt('CANS EXPLODED: '+score,480,400,16,'#ffd27a','center');
   if(clearT>.8&&Math.floor(t*2)%2)txt(K('PRESS ENTER FOR LEVEL ','TAP OK FOR LEVEL ')+(level+1),480,500,12,'#ffb347','center');
