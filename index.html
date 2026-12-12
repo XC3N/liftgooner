@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>LIFTGOONER</title>
-<meta name="version" content="1.27.0">
+<meta name="version" content="1.27.1">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark}
@@ -47,7 +47,7 @@ body.mob:not(.land) #rot{display:block}
 </div>
 <script>
 (()=>{
-const VERSION='1.27.0'; // bump this on every release
+const VERSION='1.27.1'; // bump this on every release
 const W=960,H=620,FL=4,NC=5,DX=[200,340,480,620,760],DW=58,DH=84;
 const GY=f=>196+f*130;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -900,6 +900,7 @@ function drawTitle(){
   L.forEach((l,k)=>txt(l,480,270+k*34,10,k===3?'#ff8a8a':'#cfd6f0','center'));
   if(Math.floor(t*2)%2)txt(K('PRESS ENTER TO START','TAP OK TO START'),480,540,14,'#ffb347','center');
   if(!mobile)txt('M = MUTE',480,H-14,8,'#6f79a8','center');
+  txt('IDEA AND MUSIC BY XC3N - IMPLEMENTATION BY CLAUDE',480,H-58,8,'#8f9ac8','center');
   txt('v'+VERSION,480,H-34,12,'#ffb347','center');
 }
 function drawOver(){
