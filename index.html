@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>LIFTGOONER</title>
-<meta name="version" content="1.28.0">
+<meta name="version" content="1.28.1">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark}
@@ -47,7 +47,7 @@ body.mob:not(.land) #rot{display:block}
 </div>
 <script>
 (()=>{
-const VERSION='1.28.0'; // bump this on every release
+const VERSION='1.28.1'; // bump this on every release
 const W=960,H=620,FL=4,NC=5,DX=[200,340,480,620,760],DW=58,DH=84;
 const GY=f=>196+f*130;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -345,8 +345,8 @@ addEventListener('keydown',e=>{
   if(e.repeat)return;press(a);
 });
 addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;const a=KM[k];if(a==='left')held.l=0;if(a==='right')held.r=0;if(a==='up')held.u=0;if(a==='down')held.d=0});
-/* gamepad (standard mapping): d-pad / left stick move, A = SPACE, B = EXIT, START = ENTER, LB / RB = left / right, BACK = mute */
-const GPB={0:'shake',1:'exit',2:'shake',3:'exit',4:'left',5:'right',9:'ok',12:'up',13:'down',14:'left',15:'right',8:'mute'};
+/* gamepad (standard mapping): d-pad / left stick move, A = SPACE, B = EXIT, START = ENTER, LB / RB and LT / RT = left / right (shake in a lift), BACK = mute */
+const GPB={0:'shake',1:'exit',2:'shake',3:'exit',4:'left',5:'right',6:'left',7:'right',9:'ok',12:'up',13:'down',14:'left',15:'right',8:'mute'};
 const gpPrev={};let gpOn=false;
 function gpPoll(){
   const pads=navigator.getGamepads?navigator.getGamepads():[];const now={};
