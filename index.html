@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>LIFTGOONER</title>
-<meta name="version" content="1.27.2">
+<meta name="version" content="1.28.0">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark}
@@ -47,7 +47,7 @@ body.mob:not(.land) #rot{display:block}
 </div>
 <script>
 (()=>{
-const VERSION='1.27.2'; // bump this on every release
+const VERSION='1.28.0'; // bump this on every release
 const W=960,H=620,FL=4,NC=5,DX=[200,340,480,620,760],DW=58,DH=84;
 const GY=f=>196+f*130;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -319,7 +319,7 @@ function hallUp(){
 }
 function hallDown(){startClimb(1)}
 
-/* ---------- keyboard input only (plus the touch pad on touch screens) ---------- */
+/* ---------- keyboard input (plus gamepads, and the touch pad on touch screens) ---------- */
 const held={l:0,r:0,u:0,d:0};
 function press(a){
   if(S==='title'){if(a==='ok'||a==='shake')startGame();return}
@@ -345,6 +345,27 @@ addEventListener('keydown',e=>{
   if(e.repeat)return;press(a);
 });
 addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;const a=KM[k];if(a==='left')held.l=0;if(a==='right')held.r=0;if(a==='up')held.u=0;if(a==='down')held.d=0});
+/* gamepad (standard mapping): d-pad / left stick move, A = SPACE, B = EXIT, START = ENTER, LB / RB = left / right, BACK = mute */
+const GPB={0:'shake',1:'exit',2:'shake',3:'exit',4:'left',5:'right',9:'ok',12:'up',13:'down',14:'left',15:'right',8:'mute'};
+const gpPrev={};let gpOn=false;
+function gpPoll(){
+  const pads=navigator.getGamepads?navigator.getGamepads():[];const now={};
+  for(const g of pads){if(!g||!g.connected)continue;
+    for(const i in GPB){const b=g.buttons[i];if(b&&(b.pressed||b.value>.5))now[GPB[i]]=1}
+    const ax=g.axes[0]||0,ay=g.axes[1]||0,ON=.55,OFF=.35;   // hysteresis so a resting stick near the edge doesn't chatter
+    if(ax<-(gpPrev.sl?OFF:ON))now.sl=now.left=1;if(ax>(gpPrev.sr?OFF:ON))now.sr=now.right=1;
+    if(ay<-(gpPrev.su?OFF:ON))now.su=now.up=1;if(ay>(gpPrev.sd?OFF:ON))now.sd=now.down=1;
+  }
+  for(const a of ['left','right','up','down','shake','exit','ok','mute']){
+    if(now[a]&&!gpPrev[a]){if(a==='mute')setMuted(!muted);else{unlock();press(a)}}
+    const h={left:'l',right:'r',up:'u',down:'d'}[a];
+    if(h){if(now[a])held[h]=1;else if(gpPrev[a])held[h]=0}
+  }
+  for(const k in gpPrev)delete gpPrev[k];Object.assign(gpPrev,now);
+}
+function gpLoop(){if(!gpOn)return;gpPoll();requestAnimationFrame(gpLoop)}
+addEventListener('gamepadconnected',()=>{if(!gpOn){gpOn=true;requestAnimationFrame(gpLoop)}});
+addEventListener('gamepaddisconnected',()=>{const ps=navigator.getGamepads?navigator.getGamepads():[];if(![...ps].some(g=>g&&g.connected)){gpOn=false;for(const a in gpPrev)delete gpPrev[a];held.l=held.r=held.u=held.d=0}});
 /* mobile: detect touch-first devices and show context-sensitive thumb buttons */
 const mq=q=>window.matchMedia&&matchMedia(q).matches;
 let mobile=mq('(hover:none) and (pointer:coarse)')||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
