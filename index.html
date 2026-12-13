@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>LIFTGOONER</title>
-<meta name="version" content="1.28.1">
+<meta name="version" content="1.28.2">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark}
@@ -47,7 +47,7 @@ body.mob:not(.land) #rot{display:block}
 </div>
 <script>
 (()=>{
-const VERSION='1.28.1'; // bump this on every release
+const VERSION='1.28.2'; // bump this on every release
 const W=960,H=620,FL=4,NC=5,DX=[200,340,480,620,760],DW=58,DH=84;
 const GY=f=>196+f*130;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -215,7 +215,7 @@ function afterCaught(){
   if(cinfo.fired){gameOver({hr:false,line:'HR has completed its investigation. You have been terminated. Please return the can.'});return}
   const c=cars[player.in];const ef=carFloor(c);if(c.splat&&c.splat.floor===undefined)c.splat.floor=ef;exitCar(ef);can.p=0;if(!hasCan)toast('OUT OF SODA. FIND A NUT SODA MACHINE.',3.2);
   if(levelWon()){S='clear';clearT=0;sfxWin();return}
-  toast("They confiscated your can. Here's a new one.",2.6);
+  if(hasCan)toast("They confiscated your can. Here's a new one.",2.6);
 }
 function gameOver(info){S='over';overT=0;overInfo=info;if(score>best){best=score;try{localStorage.setItem('liftgooner_best',best)}catch(e){}}}
 function hrOver(e){
@@ -969,7 +969,7 @@ function draw(){
   ctx.restore();
 }
 let last=0;
-function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;t+=dt;setPad(S==='hall'?'hall':S==='inside'?'inside':'menu');{const sd=dbg.pause?0:dt*dbg.ts,n=Math.max(1,Math.ceil(sd/.05));for(let i=0;i<n;i++)update(sd/n)}draw();requestAnimationFrame(frame)}
+function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;setPad(S==='hall'?'hall':S==='inside'?'inside':'menu');{const sd=dbg.pause?0:dt*dbg.ts,n=Math.max(1,Math.ceil(sd/.05));for(let i=0;i<n;i++){t+=sd/n;update(sd/n)}}draw();requestAnimationFrame(frame)}
 
 /* ---------- debug panel: Ctrl+Shift+D (or open the page with #debug) ---------- */
 const dbg={on:false,god:false,pause:false,ts:1,el:null,st:null};
