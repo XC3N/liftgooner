@@ -3,7 +3,7 @@
 Joke browser game for a friend, Elevator Action style but the doors are lifts. Goal: shake a can of Nut Soda until it explodes, splat every splattable lift to clear the level. Idea and music by XC3N (the owner), implementation by Claude.
 
 ## Files and deploy
-- `index.html` is the whole game (single self-contained file, canvas 960x620 logical, Press Start 2P font with monospace fallback). `song.mp3` is the looping music, loaded via Web Audio. `CNAME` + `.nojekyll` are for GitHub Pages.
+- `index.html` is the whole game (single self-contained file, canvas 960x620 logical, Press Start 2P font with monospace fallback). `song.mp3` and `song2.mp3` are the music (Web Audio playlist, alternating; both 120 BPM, whole bars, so the next track is scheduled sample-exactly at the end of the current one; song2 gain .676 to match loudness). `CNAME` + `.nojekyll` are for GitHub Pages.
 - Pushing to `main` deploys via Pages (branch deploy, root) to https://liftgooner.xc3n.net. Don't add an Actions workflow.
 - Bump `VERSION` and `<meta name="version">` in every change (semver-ish: patch for tweaks, minor for mechanics). Version shows on the title screen.
 
