@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>LIFTGOONER</title>
-<meta name="version" content="1.28.2">
+<meta name="version" content="1.29.1">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark}
@@ -47,7 +47,7 @@ body.mob:not(.land) #rot{display:block}
 </div>
 <script>
 (()=>{
-const VERSION='1.28.2'; // bump this on every release
+const VERSION='1.29.1'; // bump this on every release
 const W=960,H=620,FL=4,NC=5,DX=[200,340,480,620,760],DW=58,DH=84;
 const GY=f=>196+f*130;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -64,19 +64,33 @@ const HAIRS=['#2b1d12','#6b4423','#d9b25f','#111','#8a8a8a','#a33'];
 const NAMES=['Greg from Accounting','Intern Kyle','The CEO','Maintenance Phil','A guy named Dave','The landlord','Security Steve','Mr. Tremblay'];
 const POPS=['Sticky. Silent. Legendary.','The ceiling is now carbonated.','Nobody saw. Everybody will smell.','Nut Soda: shaken, not stirred.','The lift smells like victory and cream soda.'];
 
-/* ---------- audio: sfx + seamless music loop ---------- */
-let AC=null,mg=null,mBuf=null,mSrc=null,mWant=false;
+/* ---------- audio: sfx + music playlist ----------
+   Both tracks are 120 BPM and a whole number of bars long (60 / 80), so each
+   next track is scheduled sample-exactly at the previous one's end: the switch
+   lands on a downbeat like a loop does. Gains match their loudness (-13.1 / -9.7 LUFS). */
+const SONGS=[{url:'song.mp3',gain:1},{url:'song2.mp3',gain:.676}];
+let AC=null,mg=null,mSrc=null,mWant=false,mIdx=-1,mNext=0,mTimer=0;
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();mg.gain.value=.5;mg.connect(AC.destination)}catch(e){}}return AC}
 function resumeAC(){const a=ac();if(a&&a.state==='suspended'){const p=a.resume();if(p&&p.catch)p.catch(()=>{})}return a}
-function loadMusic(){
+function loadSong(i){
   const a=ac();if(!a)return;
-  fetch('song.mp3').then(r=>{if(!r.ok)throw new Error('no song');return r.arrayBuffer()})
+  fetch(SONGS[i].url).then(r=>{if(!r.ok)throw new Error('no song');return r.arrayBuffer()})
    .then(b=>new Promise((ok,no)=>{const p=a.decodeAudioData(b,ok,no);if(p&&p.catch)p.catch(no)}))
-   .then(buf=>{mBuf=buf;if(mWant)startMusic()}).catch(()=>{});
+   .then(buf=>{SONGS[i].buf=buf;if(i===0){if(mWant)startMusic();loadSong(1)}}).catch(()=>{if(i===0)loadSong(1)});
+}
+function loadMusic(){loadSong(0)}
+function playSong(i,when){
+  const a=AC,sg=SONGS[i],s=a.createBufferSource(),g=a.createGain();
+  g.gain.value=sg.gain;s.buffer=sg.buf;s.connect(g);g.connect(mg);s.start(when);
+  mSrc=s;mIdx=i;mNext=when+sg.buf.duration;
+}
+function queueMusic(){ // keep the next track scheduled a few seconds ahead
+  const a=AC;if(!a||!mSrc)return;
+  if(a.currentTime>mNext-4){let i=(mIdx+1)%SONGS.length;if(!SONGS[i].buf)i=mIdx;playSong(i,mNext)}
 }
 function startMusic(){
-  const a=ac();if(!a||!mBuf||mSrc)return;
-  const s=a.createBufferSource();s.buffer=mBuf;s.loop=true;s.connect(mg);s.start(0);mSrc=s;
+  const a=ac(),i=SONGS[0].buf?0:SONGS[1].buf?1:-1;if(!a||i<0||mSrc)return;
+  playSong(i,a.currentTime+.05);mTimer=setInterval(queueMusic,1000);
 }
 function unlock(){mWant=true;resumeAC();startMusic()}
 ['pointerdown','keydown','touchstart'].forEach(n=>addEventListener(n,unlock,{passive:true}));
@@ -1042,7 +1056,7 @@ console.log('LIFTGOONER v'+VERSION);
 initLevel();
 loadMusic();
 requestAnimationFrame(frame);
-window.__lg={version:VERSION,get reported(){return reported},get hasCan(){return hasCan},people:()=>people,call:(i,f)=>callCar(i,f,null,'npc'),held,dpad:()=>({side:dpSide,vert:dpVert}),mobile:()=>mobile,pad:()=>padG,get S(){return S},get level(){return level},get score(){return score},get strikes(){return strikes},get hr(){return hr},press,cars:()=>cars,enemies:()=>enemies,player,can,tick:(dt)=>{t+=dt;update(dt);draw()},music:()=>({loaded:!!mBuf,playing:!!mSrc,loop:mSrc?mSrc.loop:null}),muted:()=>muted,levelWon,setS:v=>{S=v},cleanCars,hrOver,boarders:()=>boarders,janis:()=>janis,setLevel:n=>{level=n;initLevel()},press,board:(i,f)=>{const n=mkNPC();const p={...n,x:DX[i],f,dir:1,speed:50,st:"wait",wt:0,bob:0,tgt:i};people.push(p);callCar(i,f,p,"npc")},addPerson:i=>{const c=cars[i];people.push({name:"Walker",col:"#3a7bd5",hair:"#222",x:DX[i]-25,f:c.f,dir:1,speed:60,st:"walk",wt:0,bob:0,tgt:Math.min(NC-1,i+1)})}};
+window.__lg={version:VERSION,get reported(){return reported},get hasCan(){return hasCan},people:()=>people,call:(i,f)=>callCar(i,f,null,'npc'),held,dpad:()=>({side:dpSide,vert:dpVert}),mobile:()=>mobile,pad:()=>padG,get S(){return S},get level(){return level},get score(){return score},get strikes(){return strikes},get hr(){return hr},press,cars:()=>cars,enemies:()=>enemies,player,can,tick:(dt)=>{t+=dt;update(dt);draw()},music:()=>({loaded:SONGS.map(x=>!!x.buf),playing:!!mSrc,track:mIdx,next:mNext,time:AC?AC.currentTime:0,queue:queueMusic}),muted:()=>muted,levelWon,setS:v=>{S=v},cleanCars,hrOver,boarders:()=>boarders,janis:()=>janis,setLevel:n=>{level=n;initLevel()},press,board:(i,f)=>{const n=mkNPC();const p={...n,x:DX[i],f,dir:1,speed:50,st:"wait",wt:0,bob:0,tgt:i};people.push(p);callCar(i,f,p,"npc")},addPerson:i=>{const c=cars[i];people.push({name:"Walker",col:"#3a7bd5",hair:"#222",x:DX[i]-25,f:c.f,dir:1,speed:60,st:"walk",wt:0,bob:0,tgt:Math.min(NC-1,i+1)})}};
 })();
 </script>
 </body></html>
